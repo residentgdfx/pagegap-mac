@@ -1,0 +1,51 @@
+name: macOS build and release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  macos:
+    runs-on: macos-15
+    permissions:
+      contents: write
+    concurrency:
+      group: pagegap-macos-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Test text import and pagination
+        shell: bash
+        run: |
+          xcrun swiftc Sources/ReaderCore/ReaderCore.swift Tests/ReaderCoreTests/CoreTests.swift -o /tmp/pagegap-core-tests
+          /tmp/pagegap-core-tests
+      - name: Build Apple Silicon + Intel app
+        run: ./scripts/build-app.sh --universal
+      - name: Launch AppKit smoke checks
+        shell: bash
+        run: |
+          lipo -verify_arch arm64 x86_64 dist/PageGap.app/Contents/MacOS/PageGap
+          dist/PageGap.app/Contents/MacOS/PageGap --smoke-test --capture dist/PageGap-Preview.png
+          test -s dist/PageGap-Preview.png
+          codesign --verify --strict dist/PageGap.app
+      - name: Package and publish
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)"
+          tag="v$version"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$tag exists; not overwriting it."
+            exit 0
+          fi
+          cd dist
+          archive="PageGap-$version-macOS-universal.zip"
+          ditto -c -k --sequesterRsrc --keepParent PageGap.app "$archive"
+          shasum -a 256 "$archive" > SHA256SUMS.txt
+          gh release create "$tag" "$archive" SHA256SUMS.txt PageGap-Preview.png \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "页隙 PageGap $version · Mac 摸鱼小说阅读器" \
+            --notes-file ../docs/release-notes.zh-CN.md

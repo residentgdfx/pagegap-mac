@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1030" height="460" viewBox="0 0 1030 460" role="img" aria-labelledby="title description">
+<title id="title">页隙 PageGap，给桌面留一小块读小说的地方</title>
+<desc id="description">产品示意图，不是实机截图。桌面文档窗口上叠了可鼠标穿透的阅读窗口。</desc>
+<defs>
+  <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#284c4a"/><stop offset="1" stop-color="#102c2d"/></linearGradient>
+  <filter id="shadow" x="-0.2" width="1.4" y="-0.35" height="1.7"><feDropShadow dy="12" stdDeviation="16" flood-color="#09171a" flood-opacity=".45"/></filter>
+</defs>
+<rect width="1030" height="460" rx="28" fill="url(#bg)"/>
+<g font-family="PingFang SC,Noto Sans CJK SC,Microsoft YaHei,Helvetica,sans-serif">
+  <g transform="translate(53 70)">
+    <text fill="#a9c6c0" y="0" font-size="16" letter-spacing="4">PAGEGAP  /  macOS</text>
+    <text fill="#fcf3dd" y="69" font-size="64" font-weight="700">页隙</text>
+    <text fill="#efdfbc" y="112" font-size="23">给桌面留一小块</text>
+    <text fill="#efdfbc" y="146" font-size="23">读小说的地方。</text>
+    <path d="M0 183h100" stroke="#edac68" stroke-width="3" stroke-linecap="round"/>
+    <text fill="#bed4ce" y="226" font-size="16">无边框 · 鼠标穿透</text>
+    <text fill="#bed4ce" y="258" font-size="16">本地 TXT · 快捷翻页</text>
+    <text fill="#87a9a4" y="333" font-size="12" letter-spacing="1">INTERFACE CONCEPT  /  功能示意</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="386" y="50" width="584" height="310" rx="15" fill="#f9f7f1"/>
+    <path d="M400 50h556a14 14 0 0 1 14 14v32H386V64a14 14 0 0 1 14-14z" fill="#e5e8e1"/>
+    <circle cx="411" cy="73" r="5" fill="#d27b6b"/><circle cx="428" cy="73" r="5" fill="#dbb46e"/><circle cx="445" cy="73" r="5" fill="#88ac8b"/>
+    <text x="476" y="78" fill="#54615b" font-size="13">文档窗口</text>
+    <rect x="436" y="125" width="414" height="195" rx="5" fill="#fff" stroke="#e5e8e1"/>
+    <path d="M465 151h116m-116 30h298m-298 14h334m-334 14h279m-279 21h192m-192 14h298" fill="none" stroke="#dbe2dc" stroke-width="5" stroke-linecap="round"/>
+    <rect x="507" y="279" width="478" height="118" rx="11" fill="#fff0cb" fill-opacity=".98" stroke="#f1cf97"/>
+    <text x="532" y="310" fill="#735e40" font-size="13" font-weight="600" letter-spacing="2">悬浮小说 · 不改动文档</text>
+    <text x="532" y="343" fill="#283330" font-size="19">雨停时，车站只剩下一班列车。</text>
+    <text x="532" y="371" fill="#283330" font-size="19">有人把暮色夹进了书页。</text>
+  </g>
+</g>
+</svg>
