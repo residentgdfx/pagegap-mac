@@ -24,6 +24,13 @@ jobs:
         run: |
           xcrun swiftc -parse-as-library Sources/PageGap/ReaderTextTools.swift Tests/TextFilterSmoke/main.swift -o /tmp/pagegap-filter-smoke
           /tmp/pagegap-filter-smoke
+      - name: Test shortcuts, navigation, and ebook import
+        run: |
+          xcrun swiftc Sources/PageGap/HotKeys.swift Sources/PageGap/ShortcutSettings.swift Tests/ShortcutTests/ShortcutTests.swift -framework AppKit -framework Carbon -o /tmp/pagegap-shortcut-tests
+          /tmp/pagegap-shortcut-tests
+          xcrun swiftc Sources/PageGap/ReaderNavigation.swift Tests/NavigationTests/NavigationTests.swift -o /tmp/pagegap-navigation-tests
+          /tmp/pagegap-navigation-tests
+          python3 scripts/format-smoke.py Sources/PageGap/ReaderFormats.swift
       - name: Build Apple Silicon + Intel app
         run: ./scripts/build-app.sh --universal
       - name: Launch AppKit smoke checks

@@ -56,7 +56,7 @@ final class PageGap: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         height = CGFloat(settings.double(forKey: "height")).clamped(70, 1100)
         if let data = settings.data(forKey: "readerAppearance"),
            let value = try? JSONDecoder().decode(ReaderAppearance.self, from: data) { readingAppearance = value.sanitized() }
-        surface.appearance = readingAppearance
+        surface.layoutStyle = readingAppearance
         surface.backgroundOpacity = CGFloat(readingAppearance.backgroundOpacity)
         surface.fontSize = CGFloat(readingAppearance.fontSize)
         surface.dark = settings.bool(forKey: "dark")
@@ -407,11 +407,11 @@ final class PageGap: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
     }
 
     private func localKey(_ event: NSEvent) -> Bool {
-        if event.keyCode == 53 {
+        if let action = hotKeys?.action(for: event) { handle(action); return true }
+        if event.keyCode == 53, event.modifierFlags.intersection([.command,.shift,.control,.option]).isEmpty {
             if fullScreen { toggleFullScreen() } else { toggle() }
             return true
         }
-        if let action = hotKeys?.action(for: event) { handle(action); return true }
         return false
     }
 
@@ -562,6 +562,9 @@ final class PageGap: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
     @objc private func findNextAction() { navigation.findNext() }
     @objc private func findPrevAction() { navigation.findPrevious() }
     @objc private func gotoAction() { navigation.showJump() }
+    @objc private func webImport() {
+        OnlineReading.present { [weak self] url in _ = self?.open(url, reportFailure: true) }
+    }
     @objc private func editAction() { ReaderTextTools.show(title: book.name, text: book.text) }
 
     @objc private func exportAction() {
@@ -603,7 +606,7 @@ final class PageGap: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
 
     private func applyAppearance(_ appearance: ReaderAppearance) {
         readingAppearance = appearance.sanitized()
-        surface.appearance = readingAppearance
+        surface.layoutStyle = readingAppearance
         surface.fontSize = CGFloat(readingAppearance.fontSize)
         surface.textOpacity = CGFloat(readingAppearance.textOpacity)
         surface.backgroundOpacity = CGFloat(readingAppearance.backgroundOpacity)
@@ -616,7 +619,7 @@ final class PageGap: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
     private func setFont(_ size: Double) {
         readingAppearance.fontSize = max(9,min(48,size))
         surface.fontSize = CGFloat(readingAppearance.fontSize)
-        surface.appearance = readingAppearance
+        surface.layoutStyle = readingAppearance
         saveAppearance()
         resizeAndRender()
     }
@@ -624,14 +627,14 @@ final class PageGap: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
     private func setBackground(_ opacity: Double) {
         readingAppearance.backgroundOpacity = max(0,min(1,opacity))
         surface.backgroundOpacity = CGFloat(readingAppearance.backgroundOpacity)
-        surface.appearance = readingAppearance
+        surface.layoutStyle = readingAppearance
         saveAppearance()
     }
 
     private func setTextOpacity(_ opacity: Double) {
         readingAppearance.textOpacity = max(0.05,min(1,opacity))
         surface.textOpacity = CGFloat(readingAppearance.textOpacity)
-        surface.appearance = readingAppearance
+        surface.layoutStyle = readingAppearance
         saveAppearance()
     }
 
@@ -874,6 +877,7 @@ final class PageGap: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         menu.addItem(info(title + "　" + progress))
         menu.addItem(.separator())
         menu.addItem(action(label("打开本地小说…", .open), #selector(openText)))
+        menu.addItem(action("导入网页章节…", #selector(webImport)))
         let recentItems = (settings.stringArray(forKey: "recent") ?? []).reversed().prefix(18).map { path in
             let file = URL(fileURLWithPath: path)
             let entry = action(file.deletingPathExtension().lastPathComponent, #selector(openRecent(_:)))
@@ -978,6 +982,7 @@ final class PageGap: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
     /// No simulated typing, no recording, and no need to install Word.
     func smoke(imageURL: URL?) throws {
         applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification))
+        try ChapterHTML.selfTest()
         guard overlay.styleMask.contains(.nonactivatingPanel), overlay.styleMask.contains(.borderless),
               !overlay.styleMask.contains(.titled), overlay.level == .floating, overlay.ignoresMouseEvents,
               !overlay.canBecomeKey, surface.backgroundOpacity == 0, surface.textOpacity == 1,

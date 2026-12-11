@@ -96,7 +96,7 @@ enum ReaderLookup {
         }
     }
 
-    enum Unit { case percent, character }
+    enum Unit: Equatable { case percent, character }
     static func offset(_ entry: String, unit: Unit, count: Int) -> Int? {
         guard count > 0 else { return nil }
         var value = entry.precomposedStringWithCompatibilityMapping.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -106,7 +106,7 @@ enum ReaderLookup {
             guard let number = Double(value), number.isFinite else { return nil }
             if number <= 0 { return 0 }
             if number >= 100 { return count - 1 }
-            return min(count - 1, Int((number / 100) * Double(count)))
+            return min(count - 1, Int(number * Double(count) / 100))
         case .character:
             guard let number = Int(value), (1...count).contains(number) else { return nil }
             return number - 1
@@ -256,6 +256,10 @@ final class ReaderNavigation: NSObject, NSWindowDelegate, NSTextFieldDelegate {
     private func perform(forward: Bool) {
         let term = queryField.stringValue
         guard !term.isEmpty else { showFind(); return }
+        // Bound pasted input before allocating the search prefix table.
+        guard term.utf8.prefix(16_385).count <= 16_384 else {
+            cancelPending(); searchStatus.stringValue = "查找内容过长，请缩短到一个词或一句话。"; return
+        }
         guard let snapshot = context() else { return }
         // The second check also invalidates an index for a changed file reopened at the same path.
         if let existing = cache, existing.id == snapshot.id && existing.term == term && existing.text == snapshot.text {

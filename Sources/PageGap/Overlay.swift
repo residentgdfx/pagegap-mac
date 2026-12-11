@@ -114,7 +114,7 @@ final class OverlayView: NSView {
     var hideChord: (() -> Void)?
     var localKey: ((NSEvent) -> Bool)?
     var importDrop: ((URL) -> Bool)?
-    var appearance = ReaderAppearance.standard { didSet { needsDisplay = true } }
+    var layoutStyle = ReaderAppearance.standard { didSet { needsDisplay = true } }
     var textOpacity: CGFloat = 1 { didSet { needsDisplay = true } }
     var paragraphGap: CGFloat = 0 { didSet { needsDisplay = true } }
     var indent: CGFloat = 0 { didSet { needsDisplay = true } }
@@ -140,24 +140,24 @@ final class OverlayView: NSView {
     override var isFlipped: Bool { true }
 
     var contentBox: NSRect {
-        bounds.insetBy(dx: min(CGFloat(appearance.horizontalPadding), max(2,bounds.width / 4)),
-                       dy: min(CGFloat(appearance.verticalPadding), max(2,bounds.height / 5)))
+        bounds.insetBy(dx: min(CGFloat(layoutStyle.horizontalPadding), max(2,bounds.width / 4)),
+                       dy: min(CGFloat(layoutStyle.verticalPadding), max(2,bounds.height / 5)))
     }
     var lineHeight: CGFloat {
-        let font = appearance.font()
-        return ceil(font.ascender - font.descender + font.leading + CGFloat(appearance.lineSpacing)) + 4
+        let font = layoutStyle.font()
+        return ceil(font.ascender - font.descender + font.leading + CGFloat(layoutStyle.lineSpacing)) + 4
     }
 
     var attributes: [NSAttributedString.Key: Any] {
         let style = NSMutableParagraphStyle()
-        style.lineSpacing = CGFloat(appearance.lineSpacing)
+        style.lineSpacing = CGFloat(layoutStyle.lineSpacing)
         style.alignment = centerText ? .center : .left
         style.paragraphSpacing = paragraphGap
         style.firstLineHeadIndent = indent
         style.lineBreakMode = englishWrap ? .byWordWrapping : .byCharWrapping
-        let ink = dark ? NSColor(red: 0.95, green: 0.95, blue: 0.92, alpha: 1) : appearance.textColor
-        var attrs: [NSAttributedString.Key: Any] = [.font: appearance.font(), .foregroundColor: ink.withAlphaComponent(textOpacity),
-                .paragraphStyle: style, .kern: CGFloat(appearance.letterSpacing)]
+        let ink = dark ? NSColor(red: 0.95, green: 0.95, blue: 0.92, alpha: 1) : layoutStyle.textColor
+        var attrs: [NSAttributedString.Key: Any] = [.font: layoutStyle.font(), .foregroundColor: ink.withAlphaComponent(textOpacity),
+                .paragraphStyle: style, .kern: CGFloat(layoutStyle.letterSpacing)]
         if inkShadow {
             let shadow = NSShadow()
             shadow.shadowColor = (dark ? NSColor.black : NSColor.white).withAlphaComponent(0.7)
@@ -211,7 +211,7 @@ final class OverlayView: NSView {
     override func draw(_ rect: NSRect) {
         super.draw(rect)
         let plate = dark ? NSColor(red: 0.12, green: 0.15, blue: 0.18, alpha: 1)
-                         : appearance.backgroundColor
+                         : layoutStyle.backgroundColor
         let bg = NSBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), xRadius: 11, yRadius: 11)
         let opacity = readingFrame && backgroundOpacity == 0 ? 0.97 : backgroundOpacity
         if opacity > 0 || moving {
