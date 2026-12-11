@@ -31,9 +31,8 @@
 
 ## 实现与测试
 
-Windows 原型是 [binbyu/Reader](https://github.com/binbyu/Reader)。它用 [Win32 无边框分层窗口](https://github.com/binbyu/Reader/blob/v3.1.6/Reader/ui/MainWin.cpp#L2275-L2290)、[系统置顶](https://github.com/binbyu/Reader/blob/v3.1.6/Reader/ui/MainWin.cpp#L1694-L1705) 和 [分层透明绘制](https://github.com/binbyu/Reader/blob/v3.1.6/Reader/renderer/RendererD2D.cpp#L588-L606)，不是把小说注入 Word。
 
-页隙是独立的 Swift + AppKit 实现，没有使用 Reader 源码或素材。窗口采用无边框 `NSPanel`；默认不获取键盘焦点，鼠标穿透可临时关闭以拖动；文字按可见区域、字号和行高实测分页，不靠固定中文字数。系统快捷键通过 Carbon 的精确组合键注册。
+页隙使用 Swift + AppKit 实现。窗口采用无边框 `NSPanel`；默认不获取键盘焦点，鼠标穿透可临时关闭以拖动；文字按可见区域、字号和行高实测分页，不靠固定中文字数。系统快捷键通过 Carbon 的精确组合键注册。
 
 ```sh
 # 本机需要 Xcode 或 Xcode Command Line Tools
