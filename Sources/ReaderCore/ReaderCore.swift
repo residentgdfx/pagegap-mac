@@ -19,7 +19,35 @@ enum ReaderTextError: LocalizedError {
     }
 }
 
+public struct Chapter {
+    public let title: String
+    public let offset: Int
+}
+
 public enum ReaderCore {
+    private static let heading = try! NSRegularExpression(
+        pattern: #"^(?:第\s*[零〇一二三四五六七八九十百千万两壹贰叁肆伍陆柒捌玖拾佰仟０-９0-9]+\s*[章节回卷部篇集]|(?:序章|终章|尾声|楔子|后记|番外)(?:$|[\s：:·、-])|chapter\s+[0-9ivxlcdm]+\b)"#,
+        options: [.caseInsensitive]
+    )
+
+    /// Find common standalone Chinese/English chapter headers and retain source offsets.
+    public static func chapters(in text: String) -> [Chapter] {
+        var result: [Chapter] = []
+        var offset = 0
+        for line in text.split(omittingEmptySubsequences: false, whereSeparator: { $0.isNewline }) {
+            let length = line.count
+            if (1...100).contains(length) {
+                let title = String(line).trimmingCharacters(in: .whitespaces)
+                let nsRange = NSRange(title.startIndex..<title.endIndex, in: title)
+                if heading.firstMatch(in: title, range: nsRange) != nil {
+                    result.append(Chapter(title: title, offset: offset))
+                }
+            }
+            offset += length + 1
+        }
+        return result
+    }
+
     public static func decode(_ data: Data) throws -> String {
         let decoded: String
         // Test the longer BOMs first; UTF-32 LE also starts with FF FE.

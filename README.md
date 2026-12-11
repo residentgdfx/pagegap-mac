@@ -8,7 +8,7 @@
 
 ## 怎么用
 
-1. macOS 13 或以上，前往 [Releases](https://github.com/residentgdfx/pagegap-mac/releases)，下载 `PageGap-0.1.0-macOS-universal.zip`。同时包含 Apple 芯片和 Intel 版，不用装 Windows。不要点 GitHub 自动附带的 Source code。
+1. macOS 13 或以上，前往 [Releases](https://github.com/residentgdfx/pagegap-mac/releases)，下载 `PageGap-0.1.1-macOS-universal.zip`。同时包含 Apple 芯片和 Intel 版，不用装 Windows。不要点 GitHub 自动附带的 Source code。
 2. 解压并打开 `PageGap.app`。屏幕上方菜单栏会出现书本图标，点「打开 TXT 小说…」。没准备文件，可以先用内置原创试读。
 3. 点「拖动悬浮窗位置」，把它拖到你顺眼的地方；松手后自动恢复鼠标穿透。也可改字号、深浅主题、区域大小，或把背景设成「只显示文字」。
 
@@ -25,13 +25,13 @@
 ## 设计边界
 
 - 支持本地 TXT（每本最多 12 MB），识别 UTF-8、带 BOM 的 UTF-16 和符合规则的 GB18030/GBK 中文文本。遇到少见编码，另存为 UTF-8 即可。
-- 按书记住进度，下次打开会接着读。小说不上传，不改动文件；路径、进度和外观只存在本机偏好。
+- 识别常见「第×章」与 Chapter 标题，可在目录直接跳章；每本书可独立添加书签。按书记住进度，下次打开会接着读。小说不上传，不改动文件；路径、进度和外观只存在本机偏好。
 - 它不是 Word 插件，不读取别的应用、不请求辅助功能、输入监听或录屏权限，也不记录输入。只注册上面三个快捷键。
 - 是全局悬浮窗，不会自动识别 Word 或跟着某个文档移动。优先支持普通桌面窗口；独占全屏、某些桌面空间配置和其他更高层的窗口不保证覆盖。它不做录屏/分享隐藏；共享屏幕前请先手动收起。
 
 ## 实现与测试
 
-Windows 原型最可能是 [binbyu/Reader](https://github.com/binbyu/Reader)。它用 [Win32 无边框分层窗口](https://github.com/binbyu/Reader/blob/v3.1.6/Reader/ui/MainWin.cpp#L2275-L2290)、[系统置顶](https://github.com/binbyu/Reader/blob/v3.1.6/Reader/ui/MainWin.cpp#L1694-L1705) 和 [分层透明绘制](https://github.com/binbyu/Reader/blob/v3.1.6/Reader/renderer/RendererD2D.cpp#L588-L606)，不是把小说注入 Word。
+Windows 原型是 [binbyu/Reader](https://github.com/binbyu/Reader)。它用 [Win32 无边框分层窗口](https://github.com/binbyu/Reader/blob/v3.1.6/Reader/ui/MainWin.cpp#L2275-L2290)、[系统置顶](https://github.com/binbyu/Reader/blob/v3.1.6/Reader/ui/MainWin.cpp#L1694-L1705) 和 [分层透明绘制](https://github.com/binbyu/Reader/blob/v3.1.6/Reader/renderer/RendererD2D.cpp#L588-L606)，不是把小说注入 Word。
 
 页隙是独立的 Swift + AppKit 实现，没有使用 Reader 源码或素材。窗口采用无边框 `NSPanel`；默认不获取键盘焦点，鼠标穿透可临时关闭以拖动；文字按可见区域、字号和行高实测分页，不靠固定中文字数。系统快捷键通过 Carbon 的精确组合键注册。
 

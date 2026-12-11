@@ -1,6 +1,7 @@
 import AppKit
 import UniformTypeIdentifiers
 
+@MainActor
 final class PageGap: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
     let overlay = OverlayPanel()
     let surface = OverlayView()
@@ -202,6 +203,69 @@ final class PageGap: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         show()
     }
 
+    private var bookmarkKey: String { book.path ?? "sample" }
+
+    private var bookmarks: [Int] {
+        (settings.dictionary(forKey: "bookmarks")?[bookmarkKey] as? [Int] ?? [])
+            .filter { $0 >= 0 && $0 < book.count }
+            .sorted()
+    }
+
+    @objc private func toggleBookmark() {
+        var all = settings.dictionary(forKey: "bookmarks") ?? [:]
+        var selected = bookmarks
+        if selected.contains(start) {
+            selected.removeAll { $0 == start }
+        } else {
+            if selected.count >= 200 { return }
+            selected.append(start)
+        }
+        all[bookmarkKey] = selected
+        settings.set(all, forKey: "bookmarks")
+    }
+
+    @objc private func jumpTo(_ item: NSMenuItem) {
+        start = item.tag
+        pageStack.removeAll()
+        render()
+        saveProgress()
+        show()
+    }
+
+    private func chapterMenu() -> NSMenuItem {
+        let chapters = book.chapters
+        if chapters.isEmpty { return subgroup("目录", [info("没识别到「第×章」或 Chapter 标题")]) }
+        let current = chapters.lastIndex { $0.offset <= start }
+        let entries = chapters.enumerated().map { index, chapter in
+            action(chapter.title, #selector(jumpTo(_:)), tag: chapter.offset, checked: index == current)
+        }
+        if entries.count <= 42 { return subgroup("目录", entries) }
+        var groups: [NSMenuItem] = []
+        for n in stride(from: 0, to: entries.count, by: 42) {
+            let limit = min(entries.count, n + 42)
+            let group = subgroup("第 \(n + 1)–\(limit) 条", Array(entries[n..<limit]))
+            if let index = current, (n..<limit).contains(index) { group.state = .on }
+            groups.append(group)
+        }
+        return subgroup("目录", groups)
+    }
+
+    private func bookmarkMenu() -> NSMenuItem {
+        let marks = bookmarks
+        var children = [action(marks.contains(start) ? "移除本页书签" : "添加本页书签",
+                               #selector(toggleBookmark), enabled: marks.contains(start) || marks.count < 200)]
+        children.append(.separator())
+        if marks.isEmpty { children.append(info("这本书还没有书签")) }
+        for pos in marks {
+            let snippet = book.slice(pos, min(book.count, pos + 85))
+            let words = snippet.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+            let title = words.isEmpty ? "空白段落" : String(words.prefix(26)) + (words.count > 26 ? "…" : "")
+            children.append(action("\(pos * 100 / max(1, book.count))%  \(title)",
+                                   #selector(jumpTo(_:)), tag: pos, checked: pos == start))
+        }
+        return subgroup("书签", children)
+    }
+
     @objc private func sampleBook() {
         saveProgress()
         book = .sample
@@ -247,7 +311,9 @@ final class PageGap: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         overlay.ignoresMouseEvents = false
         surface.moving = true
         moveTimer?.invalidate()
-        moveTimer = Timer.scheduledTimer(withTimeInterval: 14, repeats: false) { [weak self] _ in self?.stopMove() }
+        moveTimer = Timer.scheduledTimer(withTimeInterval: 14, repeats: false) { [weak self] _ in
+            DispatchQueue.main.async { self?.stopMove() }
+        }
     }
 
     private func stopMove() {
@@ -320,6 +386,8 @@ final class PageGap: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         menu.addItem(action(label("上一页", .previous), #selector(pageBack), enabled: overlay.isVisible && start > 0))
         menu.addItem(action(label("下一页", .next), #selector(pageForward), enabled: overlay.isVisible && end < book.count))
         menu.addItem(action("回到开头", #selector(goToStart)))
+        menu.addItem(chapterMenu())
+        menu.addItem(bookmarkMenu())
         if hotKeys?.active.count != ReaderKey.allCases.count {
             menu.addItem(info("部分全局快捷键不可用；仍可用以上菜单操作"))
         }
@@ -371,6 +439,11 @@ final class PageGap: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
         toggle()
         guard overlay.isVisible else { throw ReaderProblem.smoke }
         overlay.orderOut(nil)
+        let marks = bookmarks
+        toggleBookmark()
+        guard bookmarks != marks, bookmarks.contains(start) else { throw ReaderProblem.smoke }
+        toggleBookmark()
+        guard bookmarks == marks, book.chapters.count == 2 else { throw ReaderProblem.smoke }
         // Repeatedly turn pages and prove the renderer covers the entire sample.
         var pos = 0
         var reconstructed = ""
@@ -386,11 +459,12 @@ final class PageGap: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDe
 
 private extension CGFloat {
     func clamped(_ minValue: CGFloat, _ maxValue: CGFloat) -> CGFloat {
-        max(minValue, min(self, maxValue))
+        Swift.max(minValue, Swift.min(self, maxValue))
     }
 }
 
 @main
+@MainActor
 enum Launch {
     static func main() {
         let app = NSApplication.shared

@@ -6,6 +6,7 @@ struct Book {
     let name: String
     let path: String?
     let text: String
+    let chapters: [Chapter]
     private let edges: [String.Index]
     var count: Int { edges.count - 1 }
 
@@ -13,6 +14,7 @@ struct Book {
         self.name = name
         self.path = path
         self.text = text
+        self.chapters = ReaderCore.chapters(in: text)
         self.edges = Array(text.indices) + [text.endIndex]
     }
 

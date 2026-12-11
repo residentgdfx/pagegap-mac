@@ -95,6 +95,18 @@ enum CoreTests {
             try check(ReaderCore.pageIndex(containing:Int.max,in:b) == b.count-1, "anchor beyond EOF")
             try check(ReaderCore.pageIndex(containing:10,in:[]) == nil, "no pages")
         }
+        try test("chapter menu anchors Chinese and English headings after mixed line endings") {
+            let prefix = "藏书👩🏽‍🚀\r\n他在第一章见过她。\n"
+            let chinese = "第一章 夜班列车"
+            let next = "\r\n有一封信。\n"
+            let english = "Chapter IV: The Crossing"
+            let text = prefix + chinese + next + english + "\n后记：明天见"
+            let chapters = ReaderCore.chapters(in: text)
+            try check(chapters.map(\.title) == [chinese, english, "后记：明天见"], "chapter names")
+            try check(chapters.map(\.offset) == [prefix.count, (prefix+chinese+next).count,
+                                                  (prefix+chinese+next+english+"\n").count], "chapter anchors")
+            try check(ReaderCore.chapters(in: "普通段落没有标题").isEmpty, "no false chapter")
+        }
         print("\(passed) core test groups passed")
     }
 }
