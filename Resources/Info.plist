@@ -8,8 +8,8 @@
     <key>CFBundleDisplayName</key><string>页隙</string>
     <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>0.1.1</string>
-    <key>CFBundleVersion</key><string>2</string>
+    <key>CFBundleShortVersionString</key><string>0.2.0</string>
+    <key>CFBundleVersion</key><string>3</string>
     <key>CFBundleIconFile</key><string>PageGap</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>LSUIElement</key><true/>
@@ -17,10 +17,10 @@
     <key>CFBundleDocumentTypes</key>
     <array>
         <dict>
-            <key>CFBundleTypeName</key><string>TXT novel</string>
+            <key>CFBundleTypeName</key><string>Novel</string>
             <key>CFBundleTypeRole</key><string>Viewer</string>
             <key>LSHandlerRank</key><string>Alternate</string>
-            <key>LSItemContentTypes</key><array><string>public.plain-text</string></array>
+            <key>LSItemContentTypes</key><array><string>public.plain-text</string><string>org.idpf.epub-container</string><string>com.amazon.mobi8-ebook</string></array>
         </dict>
     </array>
 </dict>

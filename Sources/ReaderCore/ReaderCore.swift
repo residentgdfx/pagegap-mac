@@ -22,6 +22,7 @@ enum ReaderTextError: LocalizedError {
 public struct Chapter {
     public let title: String
     public let offset: Int
+    public init(title: String, offset: Int) { self.title = title; self.offset = offset }
 }
 
 public enum ReaderCore {

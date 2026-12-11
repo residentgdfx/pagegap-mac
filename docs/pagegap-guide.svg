@@ -24,10 +24,10 @@
     <text x="476" y="78" fill="#54615b" font-size="13">文档窗口</text>
     <rect x="436" y="125" width="414" height="195" rx="5" fill="#fff" stroke="#e5e8e1"/>
     <path d="M465 151h116m-116 30h298m-298 14h334m-334 14h279m-279 21h192m-192 14h298" fill="none" stroke="#dbe2dc" stroke-width="5" stroke-linecap="round"/>
-    <rect x="507" y="279" width="478" height="118" rx="11" fill="#fff0cb" fill-opacity=".98" stroke="#f1cf97"/>
-    <text x="532" y="310" fill="#735e40" font-size="13" font-weight="600" letter-spacing="2">悬浮小说 · 不改动文档</text>
-    <text x="532" y="343" fill="#283330" font-size="19">雨停时，车站只剩下一班列车。</text>
-    <text x="532" y="371" fill="#283330" font-size="19">有人把暮色夹进了书页。</text>
+    <rect x="456" y="250" width="478" height="82" rx="8" fill="none" stroke="#4e8277" stroke-dasharray="4 6"/>
+    <text x="468" y="270" fill="#735e40" font-size="13" font-weight="600" letter-spacing="2">悬浮小说 · 只有字，没有底板</text>
+    <text x="468" y="296" fill="#283330" font-size="19">雨停时，车站只剩下一班列车。</text>
+    <text x="468" y="322" fill="#283330" font-size="19">有人把暮色夹进了书页。</text>
   </g>
 </g>
 </svg>

@@ -1,50 +1,37 @@
 # 页隙 PageGap · Mac 摸鱼小说阅读器
 
-想在 Word 上方放一点小说，又不想来回切窗口？页隙把本地 TXT 小说显示在一块原生无边框小窗里。你可以把它挪到页面空白处、把背景调成透明，再用快捷键翻页。平时鼠标直接穿过小窗，底下的 Word 一样能点。
+打开就是叠在 Word、浏览器或普通窗口上方的几行小说：默认无边框，背景完全透明，文字不透明。想认真读，也可以切回普通窗或全屏。页隙不改动底下的文档。
 
-[下载 macOS 通用版](https://github.com/residentgdfx/pagegap-mac/releases/latest) · [原理和测试](#实现与测试) · [提交建议或问题](https://github.com/residentgdfx/pagegap-mac/issues)
+[下载 macOS 通用版](https://github.com/residentgdfx/pagegap-mac/releases/latest) · [反馈问题](https://github.com/residentgdfx/pagegap-mac/issues)
 
-![页隙模式示意：文档和阅读窗是两层，小说不写进文档](docs/pagegap-guide.svg)
+![页隙：小说悬浮在文档上](docs/pagegap-guide.svg)
 
-## 怎么用
+## 先读起来
 
-1. macOS 13 或以上，前往 [Releases](https://github.com/residentgdfx/pagegap-mac/releases)，下载 `PageGap-0.1.1-macOS-universal.zip`。同时包含 Apple 芯片和 Intel 版，不用装 Windows。不要点 GitHub 自动附带的 Source code。
-2. 解压并打开 `PageGap.app`。屏幕上方菜单栏会出现书本图标，点「打开 TXT 小说…」。没准备文件，可以先用内置原创试读。
-3. 点「拖动悬浮窗位置」，把它拖到你顺眼的地方；松手后自动恢复鼠标穿透。也可改字号、深浅主题、区域大小，或把背景设成「只显示文字」。
+1. macOS 13 或以上，[下载 Release 里的 ZIP](https://github.com/residentgdfx/pagegap-mac/releases/latest)，将解压出来的 `PageGap.app` 拖到「应用程序」。Apple 芯片和 Intel 使用同一个包。
+2. 打开后，从菜单栏的书本图标选择「打开本地小说…」。也可以先读内置原创试读。
+3. 想让小说像字直接落在文档上，选「窗口 → 拖动悬浮窗位置」。首次默认鼠标穿透；要用点击、滚轮和局部快捷键，可切换到普通窗，或临时关掉穿透。
+4. 到「快捷键设置…」改键。全局组合可在别的应用里用；局部操作只在阅读窗口获得焦点时生效，普通打字不会被拦截。
 
-| 操作 | 全局快捷键 |
-| --- | --- |
-| 收起 / 恢复 | `⌃⌥⌘H` |
-| 上一页 | `⌃⌥⌘←` |
-| 下一页 | `⌃⌥⌘→` |
+下载版使用临时签名，未做 Apple 公证。macOS 拦截时，确认下载出处、核对 Release 的 SHA-256，再按 [Apple 的单 App 打开方式](https://support.apple.com/zh-cn/102445) 操作。不要关闭系统保护。
 
-这里的 `⌃⌥⌘` 依次指 Control、Option、Command。快捷键冲突时，菜单对应操作仍能用。若菜单栏图标被刘海或其他图标挤掉，可先收起几项菜单栏图标；退出入口在书本菜单底部。
+## 主要功能
 
-包是 GitHub Actions 构建的临时签名版（ad hoc），没有做 Apple 公证。如果系统提示开发者无法验证，先核对下载出处和 Release 的 `SHA256SUMS.txt`；信任时按 [Apple 的单 App 打开方式](https://support.apple.com/zh-cn/102445) 操作。不用关闭 Gatekeeper。也可以用下面的命令在本机编译。
+- 窗口：透明悬浮、鼠标穿透、独立调整底色和文字的不透明度、置顶、全屏阅读、位置记忆、鼠标移出隐藏及可选恢复方式。
+- 格式：TXT、EPUB 正文、普通无 DRM MOBI（原始或 PalmDOC 压缩）。不支持受保护书籍、固定版式或全部 Kindle 变体。
+- 阅读：左右翻页、按行滚动、定时翻页和自动逐行滚动；目录、上下章、全文搜索、按进度跳转、书签、最近阅读和每本续读。
+- 外观：字体、字号、配色、字距、行距、段间距、缩进与留白；英文按单词换行、压缩空行、阴影、背景图和实时预览。
+- 编辑：复制页面、对全文副本编辑和本地过滤、另存或导出 TXT。不默认改原文件。
 
-## 设计边界
+默认版首先服务于桌面本地阅读；不承诺跨系统的像素或操作系统行为相同。悬浮窗不规避屏幕录制或共享，分享前如不想显示请先手动收起。
 
-- 支持本地 TXT（每本最多 12 MB），识别 UTF-8、带 BOM 的 UTF-16 和符合规则的 GB18030/GBK 中文文本。遇到少见编码，另存为 UTF-8 即可。
-- 识别常见「第×章」与 Chapter 标题，可在目录直接跳章；每本书可独立添加书签。按书记住进度，下次打开会接着读。小说不上传，不改动文件；路径、进度和外观只存在本机偏好。
-- 它不是 Word 插件，不读取别的应用、不请求辅助功能、输入监听或录屏权限，也不记录输入。只注册上面三个快捷键。
-- 是全局悬浮窗，不会自动识别 Word 或跟着某个文档移动。优先支持普通桌面窗口；独占全屏、某些桌面空间配置和其他更高层的窗口不保证覆盖。它不做录屏/分享隐藏；共享屏幕前请先手动收起。
-
-## 实现与测试
-
-
-页隙使用 Swift + AppKit 实现。窗口采用无边框 `NSPanel`；默认不获取键盘焦点，鼠标穿透可临时关闭以拖动；文字按可见区域、字号和行高实测分页，不靠固定中文字数。系统快捷键通过 Carbon 的精确组合键注册。
+## 自行构建
 
 ```sh
-# 本机需要 Xcode 或 Xcode Command Line Tools
-./scripts/build-app.sh                     # 只构建本机架构
-./scripts/build-app.sh --universal         # 同时构建 arm64 + x86_64
+# 需要 Xcode 或 Xcode Command Line Tools
+./scripts/build-app.sh
 open ./dist/PageGap.app
-
-# 文本导入测试
-xcrun swiftc Sources/ReaderCore/ReaderCore.swift Tests/ReaderCoreTests/CoreTests.swift -o /tmp/pagegap-tests
-/tmp/pagegap-tests
-# AppKit 冒烟测试
 ./dist/PageGap.app/Contents/MacOS/PageGap --smoke-test
 ```
 
-自动流程检查文本解码、分页、通用包架构和 AppKit 界面的显示、翻页、隐藏；不等同于在实体 Mac 上逐一实测 Word、全屏与快捷键组合。如果你遇到问题，欢迎附上 macOS 版本和简单复现步骤。用得顺手，欢迎点 ⭐。
+`--universal` 生成 Apple 芯片和 Intel 通用包。Mac 上的发布流程验证解码与分页、界面启动及架构。欢迎附 macOS 版本和复现步骤提问题，用得顺手也欢迎点 ⭐。

@@ -20,6 +20,10 @@ jobs:
         run: |
           xcrun swiftc Sources/ReaderCore/ReaderCore.swift Tests/ReaderCoreTests/CoreTests.swift -o /tmp/pagegap-core-tests
           /tmp/pagegap-core-tests
+      - name: Test text editing filters
+        run: |
+          xcrun swiftc -parse-as-library Sources/PageGap/ReaderTextTools.swift Tests/TextFilterSmoke/main.swift -o /tmp/pagegap-filter-smoke
+          /tmp/pagegap-filter-smoke
       - name: Build Apple Silicon + Intel app
         run: ./scripts/build-app.sh --universal
       - name: Launch AppKit smoke checks
