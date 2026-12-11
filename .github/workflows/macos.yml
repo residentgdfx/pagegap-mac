@@ -25,7 +25,7 @@ jobs:
       - name: Launch AppKit smoke checks
         shell: bash
         run: |
-          lipo -verify_arch arm64 x86_64 dist/PageGap.app/Contents/MacOS/PageGap
+          xcrun lipo dist/PageGap.app/Contents/MacOS/PageGap -verify_arch arm64 x86_64
           dist/PageGap.app/Contents/MacOS/PageGap --smoke-test --capture dist/PageGap-Preview.png
           test -s dist/PageGap-Preview.png
           codesign --verify --strict dist/PageGap.app
